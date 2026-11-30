@@ -249,8 +249,8 @@ Practically, to map RDF to objects, you need to:
 ### Publish the package
 
 1. Run `npm version major | minor | patch` locally (see [npm-version](https://docs.npmjs.com/cli/v8/commands/npm-version))
-1. [Draft a new release](https://github.com/theodi/wrapper/releases)
-1. The [Continuous Deployment action](https://github.com/theodi/wrapper/actions/workflows/cd.yml) will be triggered and automatically publish to npm
+1. [Draft a new release](https://github.com/rdfjs/wrapper/releases)
+1. The [Continuous Deployment action](https://github.com/rdfjs/wrapper/actions/workflows/cd.yml) will be triggered and automatically publish to npm
 
 
 ## See also
