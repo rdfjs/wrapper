@@ -26,7 +26,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm i
-      - run: npx typedoc
+      # TypeScript 7 has no JavaScript API, which typedoc needs, and typedoc 0.28 only accepts TypeScript up to 6.0.x.
+      # So typedoc was removed from dev dependencies and runs here with its own TypeScript 6.
+      # See https://github.com/TypeStrong/typedoc/issues/3098
+      # TODO: When typedoc supports TypeScript 7, add typedoc and typedoc-plugin-mdn-links back to devDependencies in package.json and change this step back to `npx typedoc`.
+      - run: npx -p typescript@6 -p typedoc@0.28 -p typedoc-plugin-mdn-links@5 typedoc
   test:
     strategy:
       matrix:
