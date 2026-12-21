@@ -4,7 +4,7 @@ import type { Quad } from "@rdfjs/types"
 /**
  * Thrown when a named graph is used on a dataset view that only supports the default graph.
  *
- * @see {@link namedGraph}
+ * @see {@link NamedGraphDataset}
  */
 export class NamedGraphError extends QuadError {
     constructor(quad: Quad, cause?: any) {
