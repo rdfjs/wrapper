@@ -2,15 +2,21 @@
   "name": "@rdfjs/wrapper",
   "version": "0.35.0",
   "description": "RDF/JS object mapping library",
-  "main": "dist/mod.js",
   "type": "module",
-  "types": "./dist/mod.d.ts",
   "exports": {
-    ".": "./dist/mod.js"
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
   },
+  "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rdfjs/wrapper.git"
