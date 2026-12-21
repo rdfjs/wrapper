@@ -182,30 +182,32 @@ RDF/JS Wrapper uses the interfaces described in the [RDF/JS](https://rdf.js.org/
 
 ### Named Graphs
 
-The `namedGraph` function creates a `DatasetCore` view over a single named graph, projecting its contents into the default graph. This lets you use any existing `TermWrapper` or `DatasetWrapper` classes unchanged, scoped to a specific graph.
+The `named` method of a `DatasetWrapper` creates a `NamedGraphDataset`: a view over a single named graph, projecting its contents into the default graph. Extend `NamedGraphDataset` to wrap the contents of a graph with the same utilities as any `DatasetWrapper`, and use any existing `TermWrapper` classes unchanged, scoped to that graph.
 
 ```javascript
-import { namedGraph, DatasetWrapper } from "@rdfjs/wrapper"
+import { DatasetWrapper, NamedGraphDataset } from "@rdfjs/wrapper"
 
 // Given a dataset with quads in a named graph:
 // <ex:person1> <ex:name> "Alice" <ex:graph1> .
 // <ex:person2> <ex:name> "Bob" <ex:graph1> .
 // <ex:person1> <ex:name> "Charlie" .                  (default graph)
 
-const graphView = namedGraph(DataFactory.namedNode("https://example.org/graph1"), dataset, DataFactory)
-
-// graphView behaves as a DatasetCore containing only default graph quads:
+// The view behaves as a dataset containing only default graph quads:
 // <ex:person1> <ex:name> "Alice" .
 // <ex:person2> <ex:name> "Bob" .
-
-// Wrap it with your existing classes:
-class People extends DatasetWrapper {
+class People extends NamedGraphDataset {
     get all() {
         return this.subjectsOf("https://example.org/name", Person)
     }
 }
 
-const people = new People(graphView, DataFactory)
+class Graphs extends DatasetWrapper {
+    get graph1() {
+        return this.named("https://example.org/graph1", People)
+    }
+}
+
+const people = new Graphs(dataset, DataFactory).graph1
 for (const person of people.all) {
     console.log(person.name)
 }
@@ -216,16 +218,18 @@ Writes through the view are mapped back to the named graph in the underlying dat
 
 ```javascript
 // Adding a quad through the view stores it in the named graph
-graphView.add(DataFactory.quad(s, p, o))
+people.add(DataFactory.quad(s, p, o))
 // Equivalent to: dataset.add(DataFactory.quad(s, p, o, DataFactory.namedNode("https://example.org/graph1")))
 ```
 
-Any attempt to use a non-default graph on the returned `DatasetCore` throws a `NamedGraphError`:
+Using a non-default graph on the view throws:
 
 ```javascript
-// These all throw NamedGraphError:
-graphView.add(DataFactory.quad(s, p, o, DataFactory.namedNode("https://other.org/g")))
-graphView.match(undefined, undefined, undefined, DataFactory.namedNode("https://other.org/g"))
+// Adding, deleting or checking a quad in another graph throws NamedGraphError:
+people.add(DataFactory.quad(s, p, o, DataFactory.namedNode("https://other.org/g")))
+
+// Matching another graph throws TermTypeError:
+people.match(undefined, undefined, undefined, DataFactory.namedNode("https://other.org/g"))
 ```
 
 
