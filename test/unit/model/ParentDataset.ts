@@ -23,4 +23,24 @@ export class ParentDataset extends DatasetWrapper {
     public get matchObjectsOfSubjectxPropertyhaschildGraphany(): Iterable<Child> {
         return this.matchObjectsOf(Child, this.factory.namedNode("x"), this.factory.namedNode(Example.hasChild), undefined)
     }
+
+    public get subjectsOfHasChildSet(): Iterable<Parent> {
+        return this.subjectsOf(Example.hasChildSet, Parent)
+    }
+
+    public get distinctSubjectsOfHasChildSet(): Iterable<Parent> {
+        return this.distinct(this.subjectsOf(Example.hasChildSet, Parent))
+    }
+
+    public get distinctParents(): Iterable<Parent> {
+        return this.distinct(
+            this.instancesOf(Example.Parent, Parent),
+            this.subjectsOf(Example.hasChild, Parent),
+            this.subjectsOf(Example.hasChildSet, Parent),
+        )
+    }
+
+    public get distinctObjectsOfHasString(): Iterable<Child> {
+        return this.distinct(this.objectsOf(Example.hasString, Child))
+    }
 }
