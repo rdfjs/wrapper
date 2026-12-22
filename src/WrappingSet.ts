@@ -3,6 +3,7 @@ import type { ITermAsValueMapping } from "./type/ITermAsValueMapping.js"
 import type { ITermFromValueMapping } from "./type/ITermFromValueMapping.js"
 import type { DatasetCore, Quad, Quad_Object, Quad_Subject, Term } from "@rdfjs/types"
 import { TermWrapper } from "./TermWrapper.js"
+import { selectDistinct } from "./distinct.js"
 
 export class WrappingSet<T> implements Set<T> {
     // TODO: Direction
@@ -46,7 +47,7 @@ export class WrappingSet<T> implements Set<T> {
     }
 
     get size(): number {
-        return this.matches.size
+        return [...this.objects].length
     }
 
     [Symbol.iterator](): SetIterator<T> {
@@ -64,8 +65,8 @@ export class WrappingSet<T> implements Set<T> {
     }
 
     * values(): SetIterator<T> {
-        for (const q of this.matches) {
-            yield this.termAs(new TermWrapper(q.object, this.subject.dataset, this.subject.factory))
+        for (const o of this.objects) {
+            yield this.termAs(new TermWrapper(o, this.subject.dataset, this.subject.factory))
         }
     }
 
@@ -98,6 +99,10 @@ export class WrappingSet<T> implements Set<T> {
         const o = this.termFrom(value, this.subject.factory) as Quad_Object // TODO: guards
         const q = this.subject.factory.quad(s, p, o)
         return q
+    }
+
+    private get objects(): Iterable<Quad_Object> {
+        return selectDistinct(this.matches, "object")
     }
 
     private get matches(): DatasetCore {
