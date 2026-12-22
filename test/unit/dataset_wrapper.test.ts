@@ -1,8 +1,9 @@
 import assert from "node:assert"
 import { describe, it } from "node:test"
-import { DataFactory } from "n3"
+import { DataFactory, Store } from "n3"
 import { ParentDataset } from "./model/ParentDataset.js"
 import { datasetFromRdf } from "./util/datasetFromRdf.js"
+import { Example } from "./vocabulary/Example.js"
 
 const rdf = `
 prefix : <https://example.org/>
@@ -74,6 +75,17 @@ await describe("Dataset Wrappers", async () => {
 
     await it("get distinct subjects across patterns in order of first occurrence", async () => {
         assert.deepEqual(Array.from(parentDataset.distinctParents, parent => parent.value), ["x", "y"])
+    })
+
+    await it("get distinct instances across graphs", async () => {
+        const { namedNode, quad } = DataFactory
+        const store = new Store()
+
+        for (const graph of ["g1", "g2"]) {
+            store.add(quad(namedNode("x"), namedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type"), namedNode(Example.Parent), namedNode(graph)))
+        }
+
+        assert.deepEqual(Array.from(new ParentDataset(store, DataFactory).instancesOfParent, parent => parent.value), ["x"])
     })
 
     await it("get distinct terms across classes as the first class that matches", async () => {

@@ -3,6 +3,7 @@ import type { ITermWrapperConstructor } from "./type/ITermWrapperConstructor.js"
 import type { NamedGraphDataset } from "./NamedGraphDataset.js"
 import type { INamedGraphDatasetConstructor } from "./type/INamedGraphDatasetConstructor.js"
 
+import { selectDistinct } from "./distinct.js"
 import { RDF } from "./vocabulary/RDF.js"
 
 export class DatasetWrapper implements DatasetCore {
@@ -70,14 +71,14 @@ export class DatasetWrapper implements DatasetCore {
     }
 
     protected* matchSubjectsOf<T>(termWrapper: ITermWrapperConstructor<T>, predicate?: Term, object?: Term, graph?: Term): Iterable<T> {
-        for (const q of this.match(undefined, predicate, object, graph)) {
-            yield new termWrapper(q.subject, this, this.factory)
+        for (const s of selectDistinct(this.match(undefined, predicate, object, graph), "subject")) {
+            yield new termWrapper(s, this, this.factory)
         }
     }
 
     protected* matchObjectsOf<T>(termWrapper: ITermWrapperConstructor<T>, subject?: Term, predicate?: Term, graph?: Term): Iterable<T> {
-        for (const q of this.match(subject, predicate, undefined, graph)) {
-            yield new termWrapper(q.object, this, this.factory)
+        for (const o of selectDistinct(this.match(subject, predicate, undefined, graph), "object")) {
+            yield new termWrapper(o, this, this.factory)
         }
     }
 
