@@ -81,6 +81,48 @@ export class DatasetWrapper implements DatasetCore {
         }
     }
 
+    /**
+     * Yield each term once, in order of first occurrence across matching patterns (drop terms already yielded).
+     *
+     * Terms are compared with {@link Term.equals}, so literals with the same value but a different datatype, language or direction are kept apart.
+     *
+     * @example Combining patterns
+     * ```ts
+     * class People extends DatasetWrapper {
+     *     get all(): Iterable<Person> {
+     *         return this.distinct(
+     *             this.instancesOf("https://example.org/Person", Person),
+     *             this.subjectsOf("https://example.org/name", Person),
+     *         )
+     *     }
+     * }
+     * ```
+     *
+     * @param sources - The sequences of terms to read, in order.
+     * @returns The terms in the sources, without repeats.
+     */
+    protected* distinct<T extends Pick<Term, "termType" | "value" | "equals">>(...sources: Iterable<T>[]): Iterable<T> {
+        // Terms that share a term type and value are compared further with `equals`, which also tells apart literals and quoted triples.
+        const seen = new Map<string, T[]>()
+
+        for (const source of sources) {
+            for (const term of source) {
+                const key = `${term.termType} ${term.value}`
+                const candidates = seen.get(key)
+
+                if (candidates === undefined) {
+                    seen.set(key, [term])
+                } else if (candidates.some(candidate => term.equals(candidate as unknown as Term))) {
+                    continue
+                } else {
+                    candidates.push(term)
+                }
+
+                yield term
+            }
+        }
+    }
+
     //#endregion
 
     get [Symbol.toStringTag]() {

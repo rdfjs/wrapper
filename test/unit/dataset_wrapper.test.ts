@@ -3,6 +3,7 @@ import { describe, it } from "node:test"
 import { DataFactory } from "n3"
 import { ParentDataset } from "./model/ParentDataset.js"
 import { datasetFromRdf } from "./util/datasetFromRdf.js"
+import { Example } from "./vocabulary/Example.js"
 
 const rdf = `
 prefix : <https://example.org/>
@@ -72,11 +73,70 @@ await describe("Dataset Wrappers", async () => {
         }
     })
 
+    await it("get subjects of hasChildSet once per quad", async () => {
+        assert.deepEqual(Array.from(parentDataset.subjectsOfHasChildSet, parent => parent.value), ["x", "x"])
+    })
+
+    await it("get distinct subjects of hasChildSet", async () => {
+        assert.deepEqual(Array.from(parentDataset.distinctSubjectsOfHasChildSet, parent => parent.value), ["x"])
+    })
+
+    await it("get distinct subjects across patterns in order of first occurrence", async () => {
+        assert.deepEqual(Array.from(parentDataset.distinctParents, parent => parent.value), ["x", "y"])
+    })
+
     await it("iterates", async () => {
         assert.equal((Array.from(parentDataset).length), 11)
 
         for (const x of parentDataset) {
             assert.equal(x.equals(x), true)
         }
+    })
+})
+
+
+await describe("Distinct terms", async () => {
+    const rdf = `
+prefix : <https://example.org/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+
+<a> :hasString "s", "s"@en, "s"@fr, "s"^^xsd:token, <s> .
+<b> :hasString "s", "s"@en, "s"@fr, "s"^^xsd:token, <s>, [] .
+<c> :hasString "s"@en, <s> .
+`
+    const parentDataset = new ParentDataset(datasetFromRdf(rdf), DataFactory)
+
+    await it("keeps terms apart by term type, datatype and language", async () => {
+        const terms = Array.from(parentDataset.distinctObjectsOfHasString)
+
+        assert.deepEqual(
+            terms.map(term => [term.termType, term.value, term.termType === "Literal" ? term.language : "", term.termType === "Literal" ? term.datatype.value : ""]),
+            [
+                ["Literal", "s", "", "http://www.w3.org/2001/XMLSchema#string"],
+                ["Literal", "s", "en", "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString"],
+                ["Literal", "s", "fr", "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString"],
+                ["Literal", "s", "", "http://www.w3.org/2001/XMLSchema#token"],
+                ["NamedNode", "s", "", ""],
+                ["BlankNode", terms[5]!.value, "", ""],
+            ],
+        )
+    })
+
+    await it("keeps quoted triples apart by their components", async () => {
+        const { namedNode, quad } = DataFactory
+        const dataset = datasetFromRdf("")
+        const hasString = namedNode(Example.hasString)
+        const triple1 = quad(namedNode("a"), hasString, namedNode("b"))
+        const triple2 = quad(namedNode("a"), hasString, namedNode("c"))
+
+        dataset.add(quad(namedNode("x"), hasString, triple1))
+        dataset.add(quad(namedNode("x"), hasString, triple2))
+        dataset.add(quad(namedNode("y"), hasString, quad(namedNode("a"), hasString, namedNode("b"))))
+
+        const terms = Array.from(new ParentDataset(dataset, DataFactory).distinctObjectsOfHasString)
+
+        assert.equal(terms.length, 2)
+        assert.equal(terms[0]!.equals(triple1), true)
+        assert.equal(terms[1]!.equals(triple2), true)
     })
 })
