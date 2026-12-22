@@ -76,6 +76,20 @@ await describe("Dataset Wrappers", async () => {
         assert.deepEqual(Array.from(parentDataset.distinctParents, parent => parent.value), ["x", "y"])
     })
 
+    await it("get distinct terms across classes as the first class that matches", async () => {
+        const dataset = new ParentDataset(datasetFromRdf(`
+prefix : <https://example.org/>
+
+<x> :hasChild <y> .
+<y> :hasChild <z> .
+`), DataFactory)
+
+        assert.deepEqual(
+            Array.from(dataset.distinctParentsAndChildren, term => [term.value, term.constructor.name]),
+            [["x", "Parent"], ["y", "Parent"], ["z", "Child"]],
+        )
+    })
+
     await it("iterates", async () => {
         assert.equal((Array.from(parentDataset).length), 11)
 

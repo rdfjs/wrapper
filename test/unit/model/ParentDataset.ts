@@ -31,4 +31,11 @@ export class ParentDataset extends DatasetWrapper {
             this.subjectsOf(Example.hasChildSet, Parent),
         )
     }
+
+    public get distinctParentsAndChildren(): Iterable<Parent | Child> {
+        return distinctTerms<Parent | Child>(
+            this.subjectsOfHasChild,
+            this.objectsOfHasChild
+        )
+    }
 }
