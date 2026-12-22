@@ -1,5 +1,7 @@
 import assert from "node:assert"
 import { describe, it } from "node:test"
+import type { Term } from "@rdfjs/types"
+import { distinctTerms, TermWrapper } from "@rdfjs/wrapper"
 import { DataFactory, Store } from "n3"
 import { ParentDataset } from "./model/ParentDataset.js"
 import { datasetFromRdf } from "./util/datasetFromRdf.js"
@@ -159,5 +161,22 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
         assert.equal(terms.length, 2)
         assert.equal(terms[0]!.equals(triple1), true)
         assert.equal(terms[1]!.equals(triple2), true)
+    })
+
+    await it("does not compare quoted triples that have different components", async () => {
+        const { namedNode, quad } = DataFactory
+        let comparisons = 0
+
+        class CountingTerm extends TermWrapper {
+            override equals(other: Term | null | undefined): boolean {
+                comparisons++
+                return super.equals(other)
+            }
+        }
+
+        const triples = ["b", "c", "d"].map(o => new CountingTerm(quad(namedNode("a"), namedNode("p"), namedNode(o)), datasetFromRdf(""), DataFactory))
+
+        assert.equal(Array.from(distinctTerms(triples)).length, 3)
+        assert.equal(comparisons, 0)
     })
 })

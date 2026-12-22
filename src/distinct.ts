@@ -28,7 +28,7 @@ export function* distinctTerms<T extends IRdfJsTerm | Term>(...sources: Iterable
 
     for (const source of sources) {
         for (const term of source) {
-            const key = `${term.termType} ${term.value}`
+            const key = keyOf(term)
             const candidates = seen.get(key)
 
             if (candidates === undefined) {
@@ -42,4 +42,12 @@ export function* distinctTerms<T extends IRdfJsTerm | Term>(...sources: Iterable
             yield term
         }
     }
+}
+
+function keyOf(term: IRdfJsTerm | Term): string {
+    if (term.termType === "Quad") {
+        return `${term.termType} ${keyOf(term.subject)} ${keyOf(term.predicate)} ${keyOf(term.object)}`
+    }
+
+    return `${term.termType} ${term.value}`
 }
