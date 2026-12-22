@@ -24,12 +24,20 @@ export class ParentDataset extends DatasetWrapper {
         return this.matchObjectsOf(Child, this.factory.namedNode("x"), this.factory.namedNode(Example.hasChild), undefined)
     }
 
+    public get subjectsOfHasChildSet(): Iterable<Parent> {
+        return this.subjectsOf(Example.hasChildSet, Parent)
+    }
+
     public get distinctParents(): Iterable<Parent> {
         return distinctTerms(
             this.instancesOf(Example.Parent, Parent),
             this.subjectsOf(Example.hasChild, Parent),
             this.subjectsOf(Example.hasChildSet, Parent),
         )
+    }
+
+    public get objectsOfHasString(): Iterable<Child> {
+        return this.objectsOf(Example.hasString, Child)
     }
 
     public get distinctParentsAndChildren(): Iterable<Parent | Child> {
