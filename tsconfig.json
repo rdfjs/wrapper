@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "ESNext.TypedArrays"],
+    "lib": ["ES2022", "ES2025.Iterator", "ESNext.TypedArrays"],
     "module": "NodeNext",
     "verbatimModuleSyntax": true,
     "sourceMap": true,

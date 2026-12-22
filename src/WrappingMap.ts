@@ -1,5 +1,6 @@
 import { pathOf, withPath } from "./jsonPath.js"
 import { TermWrapper } from "./TermWrapper.js"
+import { selectDistinct } from "./distinct.js"
 import type { ITermAsValueMapping } from "./type/ITermAsValueMapping.js"
 import type { ITermFromValueMapping } from "./type/ITermFromValueMapping.js"
 import type { Quad, Quad_Object, Quad_Subject, Term } from "@rdfjs/types"
@@ -64,7 +65,7 @@ export class WrappingMap<TKey, TValue> implements Map<TKey, TValue> {
     }
 
     get size(): number {
-        return [...this.matches].length
+        return [...this.objects].length
     }
 
     set size(_: number) {
@@ -72,8 +73,8 @@ export class WrappingMap<TKey, TValue> implements Map<TKey, TValue> {
     }
 
     * entries(): MapIterator<[TKey, TValue]> {
-        for (const quad of this.matches) {
-            yield this.termAs(new TermWrapper(quad.object, this.subject.dataset, this.subject.factory))
+        for (const o of this.objects) {
+            yield this.termAs(new TermWrapper(o, this.subject.dataset, this.subject.factory))
         }
     }
 
@@ -114,6 +115,10 @@ export class WrappingMap<TKey, TValue> implements Map<TKey, TValue> {
         const path = pathOf(this)
 
         return Object.fromEntries(Array.from(this, ([key, value]) => [key, withPath(value, path)]))
+    }
+
+    private get objects(): Iterable<Quad_Object> {
+        return selectDistinct(this.matches, "object")
     }
 
     private get matches(): Iterable<Quad> {

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test"
 import { LiteralAs, LiteralFrom, Mapping, TermWrapper } from "@rdfjs/wrapper"
-import { DataFactory } from "n3"
+import { DataFactory, Store } from "n3"
 import { datasetFromRdf } from "./util/datasetFromRdf.js"
 import assert from "node:assert"
 
@@ -26,6 +26,36 @@ await describe("Wrapping map", async () => {
             assert.throws(() => {
                 (wrapper.dict as any)["size"] = undefined!
             }, /^Error: not supported$/)
+        })
+    })
+
+    await describe("distinct across graphs", async () => {
+        const { literal, namedNode, quad } = DataFactory
+
+        function wrapperWith(...graphs: string[]): { wrapper: Wrapper, store: Store } {
+            const store = new Store()
+
+            for (const g of graphs) {
+                store.add(quad(namedNode("s"), namedNode("p"), literal("o1", "en"), namedNode(g)))
+            }
+
+            return { wrapper: new Wrapper("s", store, DataFactory), store }
+        }
+
+        await it("size counts an entry once", async () => {
+            assert.strictEqual(wrapperWith("g1", "g2").wrapper.dict.size, 1)
+        })
+
+        await it("entries yields an entry once", async () => {
+            assert.deepStrictEqual([...wrapperWith("g1", "g2").wrapper.dict], [["en", "o1"]])
+        })
+
+        await it("clear removes from all graphs", async () => {
+            const { wrapper, store } = wrapperWith("g1", "g2")
+
+            wrapper.dict.clear()
+
+            assert.strictEqual(store.size, 0)
         })
     })
 
