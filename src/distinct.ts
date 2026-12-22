@@ -1,0 +1,41 @@
+import type { Term } from "@rdfjs/types"
+import type { IRdfJsTerm } from "./type/IRdfJsTerm.js"
+
+/**
+ * Yield each term once, in order of first occurrence across matching patterns (drop terms already yielded).
+ *
+ * @example Combining patterns
+ * ```ts
+ * class People extends DatasetWrapper {
+ *     get all(): Iterable<Person> {
+ *         return distinctTerms(
+ *             this.instancesOf("https://example.org/Person", Person),
+ *             this.subjectsOf("https://example.org/name", Person),
+ *         )
+ *     }
+ * }
+ * ```
+ *
+ * @param sources - The sequences of terms to read, in order.
+ * @returns The terms in the sources, without repeats.
+ */
+export function* distinctTerms<T extends IRdfJsTerm | Term>(...sources: Iterable<T>[]): Iterable<T> {
+    const seen = new Map<string, T[]>()
+
+    for (const source of sources) {
+        for (const term of source) {
+            const key = `${term.termType} ${term.value}`
+            const candidates = seen.get(key)
+
+            if (candidates === undefined) {
+                seen.set(key, [term])
+            } else if (candidates.some(candidate => term.equals(candidate as Term))) {
+                continue
+            } else {
+                candidates.push(term)
+            }
+
+            yield term
+        }
+    }
+}

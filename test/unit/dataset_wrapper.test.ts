@@ -72,6 +72,10 @@ await describe("Dataset Wrappers", async () => {
         }
     })
 
+    await it("get distinct subjects across patterns in order of first occurrence", async () => {
+        assert.deepEqual(Array.from(parentDataset.distinctParents, parent => parent.value), ["x", "y"])
+    })
+
     await it("iterates", async () => {
         assert.equal((Array.from(parentDataset).length), 11)
 

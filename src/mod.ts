@@ -21,6 +21,7 @@ export * from "./mapping/RequiredAs.js"
 export * from "./DatasetWrapper.js"
 export * from "./TermWrapper.js"
 export * from "./NamedGraphDataset.js"
+export * from "./distinct.js"
 
 export * from "./errors/WrapperError.js"
 export * from "./errors/TermError.js"
