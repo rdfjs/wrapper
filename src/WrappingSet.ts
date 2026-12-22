@@ -43,7 +43,10 @@ export class WrappingSet<T> implements Set<T> {
     }
 
     has(value: T): boolean {
-        return this.subject.dataset.has(this.quad(value))
+        const p = this.subject.factory.namedNode(this.predicate)
+        const o = this.termFrom(value, this.subject.factory) as Quad_Object // TODO: guards
+
+        return this.subject.dataset.match(this.subject as Term, p, o).size > 0
     }
 
     get size(): number {

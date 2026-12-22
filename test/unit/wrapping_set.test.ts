@@ -52,6 +52,29 @@ await describe("Wrapping set", async () => {
             assert.deepStrictEqual(seen, ["o"])
         })
 
+        await it("has is true for a value only in a named graph", () => {
+            const { wrapper } = wrapperWith("g1")
+
+            assert.strictEqual(wrapper.set.has("o"), true)
+            assert.strictEqual(wrapper.set.has("missing"), false)
+        })
+
+        await it("has agrees with values", () => {
+            const { wrapper } = wrapperWith("g1", "g2")
+
+            for (const v of wrapper.set) {
+                assert.strictEqual(wrapper.set.has(v), true)
+            }
+        })
+
+        await it("delete removes from all graphs", () => {
+            const { wrapper, store } = wrapperWith("g1", "g2", "")
+
+            assert.strictEqual(wrapper.set.delete("o"), true)
+            assert.strictEqual(store.size, 0)
+            assert.strictEqual(wrapper.set.size, 0)
+        })
+
         await it("distinct values keep their own entries", () => {
             const { wrapper, store } = wrapperWith("g1", "g2")
             store.add(quad(namedNode("s"), namedNode("p"), DataFactory.literal("o2"), namedNode("g1")))
@@ -107,6 +130,17 @@ await describe("Wrapping set", async () => {
             assert.strictEqual(terms.length, 2)
             assert.strictEqual(terms[0]!.equals(t1), true)
             assert.strictEqual(terms[1]!.equals(t2), true)
+        })
+    })
+
+    await describe("add", async () => {
+        await it("writes to the default graph", () => {
+            const { wrapper, store } = wrapperWith()
+
+            wrapper.set.add("o")
+
+            assert.strictEqual(store.size, 1)
+            assert.strictEqual(wrapper.set.has("o"), true)
         })
     })
 })
