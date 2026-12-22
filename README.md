@@ -111,6 +111,19 @@ for (const person of people) {
 // Bob
 ```
 
+`subjectsOf`, `objectsOf` and `instancesOf` yield each term once, so a person with two names is found once. Use `distinctTerms` to combine several patterns:
+
+```javascript
+class People extends DatasetWrapper {
+	[Symbol.iterator]() {
+		return distinctTerms(
+			this.instancesOf("https://example.org/Person", Person),
+			this.subjectsOf("https://example.org/name", Person),
+		)
+	}
+}
+```
+
 
 ### Wrapping objects
 
