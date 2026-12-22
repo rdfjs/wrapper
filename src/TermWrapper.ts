@@ -109,7 +109,7 @@ export class TermWrapper implements IRdfJsTerm {
      *
      * This property solves the problem by keeping a reference to the dataset.
      *
-     * @exmaple
+     * @example
      * Using the dataset to modify information related to this node in the underlying data:
      * ```ts
      * class Book extends TermWrapper {
@@ -127,7 +127,7 @@ export class TermWrapper implements IRdfJsTerm {
      * ```
      * Note: The above example operates on a low level to explain this property. Library users are more likely to interact with {@link OptionalAs}, {@link RequiredAs} and {@link LiteralFrom} for a better experience.
      *
-     * @exmaple
+     * @example
      * Using the dataset to modify data related to this node in the underlying data:
      * ```ts
      * class Container extends TermWrapper {
@@ -149,7 +149,7 @@ export class TermWrapper implements IRdfJsTerm {
     /**
      * The data factory this instance was instantiated with. A collection of methods that can be used to create terms by this or subsequent wrappers.
      *
-     * @exmaple
+     * @example
      * Using the factory to create a literal term from the current date and time:
      * ```ts
      * class Calendar extends TermWrapper {
@@ -162,7 +162,7 @@ export class TermWrapper implements IRdfJsTerm {
      * }
      * ```
      *
-     * @exmaple
+     * @example
      * Using the factory to create a quad:
      * ```ts
      * class Container extends TermWrapper {
