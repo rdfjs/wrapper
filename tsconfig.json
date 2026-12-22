@@ -1,34 +1,23 @@
 {
   "compilerOptions": {
-    "target": "es2022",
-    "lib": ["es2022", "esnext.typedarrays"],
+    "target": "ES2022",
+    "lib": ["ES2022", "ESNext.TypedArrays"],
     "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "allowJs": true,
+    "verbatimModuleSyntax": true,
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": "./src",
     "strict": true,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "strictFunctionTypes": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "exactOptionalPropertyTypes": true,
-    "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "declaration": true,
     "declarationMap": true
   },
   "include": [
     "src/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
   ]
 }
