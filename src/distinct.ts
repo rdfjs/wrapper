@@ -1,5 +1,9 @@
-import type { Term } from "@rdfjs/types"
+import type { Quad, Term } from "@rdfjs/types"
 import type { IRdfJsTerm } from "./type/IRdfJsTerm.js"
+
+export function selectDistinct<K extends "subject" | "object">(quads: Iterable<Quad>, position: K): Iterable<Quad[K]> {
+    return distinctTerms(Iterator.from(quads).map(quad => quad[position]))
+}
 
 /**
  * Yield each term once, in order of first occurrence across matching patterns (drop terms already yielded).
